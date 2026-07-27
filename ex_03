@@ -1,0 +1,60 @@
+create database ss09_ex03
+
+create table products (
+    product_id serial primary key,
+    category_id integer not null,
+    price numeric(12, 2) not null,
+    stock_quantity integer not null
+);
+
+insert into products (category_id,price, stock_quantity)
+values
+    (1, 500, 20),
+    (1, 700, 15),
+    (1, 900, 10),
+    (2, 400, 30),
+    (2, 650, 25),
+    (2, 850, 12),
+    (3, 300, 40),
+    (3, 750, 18),
+    (3, 1200, 8),
+    (4, 450, 35);
+
+
+insert into products (category_id, price, stock_quantity)
+select
+    (number % 100) + 1,
+    round((100 + random() * 1900)::numeric, 2),
+    (random() * 100)::integer
+from generate_series(1, 100000) as number;
+
+
+analyze products;
+
+explain (analyze, buffers)
+select *
+from products
+where category_id = 2;
+
+create index idx_products_category_id
+    on products using btree (category_id);
+
+cluster products
+    using idx_products_category_id;
+
+create index idx_products_price
+    on products using btree (price);
+
+
+analyze products;
+
+explain (analyze, buffers)
+select *
+from products
+where category_id = 2
+order by price;
+
+select *
+from products
+where category_id = 2
+order by price;
